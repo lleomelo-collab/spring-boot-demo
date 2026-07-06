@@ -58,7 +58,7 @@ public class RoncooUserDaoImpl extends JdbcDaoImpl implements RoncooUserDao {
 		
 		// 若name可能为空，则要进行判定，如下
 		/*StringBuffer sql = new StringBuffer("select * from roncoo_user where 1");
-		if(!StringUtils.isNullOrEmpty(name)){
+		if(StringUtils.hasText(name)){
 			// Sql.checkSql 的作用是防止sql注入
 			sql.append(" and name = '").append(Sql.checkSql(name)).append("' ");
 		}
