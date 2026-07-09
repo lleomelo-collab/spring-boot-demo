@@ -1,9 +1,9 @@
 package com.roncoo.education.util.servlet;
 
-import javax.servlet.annotation.WebInitParam;
-import javax.servlet.annotation.WebServlet;
+import jakarta.servlet.annotation.WebInitParam;
+import jakarta.servlet.annotation.WebServlet;
 
-import com.alibaba.druid.support.http.StatViewServlet;
+import com.alibaba.druid.support.jakarta.StatViewServlet;
 
 /**
  *
@@ -15,4 +15,3 @@ public class DruidStatViewServlet extends StatViewServlet {
 	private static final long serialVersionUID = 1L;
 
 }
-

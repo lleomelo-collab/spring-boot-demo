@@ -1,16 +1,17 @@
 package com.roncoo.example.util.configuration;
 
 import java.lang.reflect.Method;
+import java.time.Duration;
 import java.util.HashMap;
 import java.util.Map;
 
 import org.springframework.cache.CacheManager;
-import org.springframework.cache.annotation.CachingConfigurerSupport;
+import org.springframework.cache.annotation.CachingConfigurer;
 import org.springframework.cache.interceptor.KeyGenerator;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.cache.RedisCacheManager;
-import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.connection.RedisConnectionFactory;
 
 /**
  * redis 自定义缓存管理器
@@ -18,26 +19,31 @@ import org.springframework.data.redis.core.RedisTemplate;
  * @author wujing
  */
 @Configuration
-public class RedisCacheConfiguration extends CachingConfigurerSupport {
+public class RedisCacheConfiguration implements CachingConfigurer {
 
 	/**
 	 * 自定义缓存管理器.
 	 * 
-	 * @param redisTemplate
+	 * @param redisConnectionFactory
 	 * @return
 	 */
 	@Bean
-	public CacheManager cacheManager(RedisTemplate<?, ?> redisTemplate) {
-		RedisCacheManager cacheManager = new RedisCacheManager(redisTemplate);
-		// 设置默认的过期时间
-		cacheManager.setDefaultExpiration(20);
-		Map<String, Long> expires = new HashMap<String, Long>();
-		// 单独设置
-		expires.put("roncooCache", 200L);
-		cacheManager.setExpires(expires);
-		return cacheManager;
+	public CacheManager cacheManager(RedisConnectionFactory redisConnectionFactory) {
+		org.springframework.data.redis.cache.RedisCacheConfiguration defaultConfig =
+				org.springframework.data.redis.cache.RedisCacheConfiguration.defaultCacheConfig()
+						.entryTtl(Duration.ofSeconds(20));
+
+		Map<String, org.springframework.data.redis.cache.RedisCacheConfiguration> cacheConfigs = new HashMap<>();
+		cacheConfigs.put("roncooCache",
+				org.springframework.data.redis.cache.RedisCacheConfiguration.defaultCacheConfig()
+						.entryTtl(Duration.ofSeconds(200)));
+
+		return RedisCacheManager.builder(redisConnectionFactory)
+				.cacheDefaults(defaultConfig)
+				.withInitialCacheConfigurations(cacheConfigs)
+				.build();
 	}
-	
+
 	/**
 	 * 自定义key. 此方法将会根据类名+方法名+所有参数的值生成唯一的一个key,即使@Cacheable中的value属性一样，key也会不一样。
 	 */
@@ -56,7 +62,5 @@ public class RedisCacheConfiguration extends CachingConfigurerSupport {
 			}
 		};
 	}
-
-
 
 }

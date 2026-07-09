@@ -34,7 +34,7 @@ public class SpringBootDemo141ApplicationTests {
 
 	@Test
 	public void delete() {
-		roncooUserLogDao.delete(1);
+		roncooUserLogDao.deleteById(1);
 	}
 
 	@Test
